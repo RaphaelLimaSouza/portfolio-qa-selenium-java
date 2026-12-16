@@ -1,0 +1,38 @@
+# Pipeline de qualidade no Azure DevOps · Selenium + Java
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: [main]
+
+schedules:
+  - cron: '0 10 * * *' # 07:00 BRT
+    displayName: Regressão diária
+    branches:
+      include: [main]
+    always: true
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  MAVEN_CACHE_FOLDER: $(Pipeline.Workspace)/.m2/repository
+  MAVEN_OPTS: '-Dmaven.repo.local=$(MAVEN_CACHE_FOLDER)'
+
+stages:
+  - stage: Qualidade
+    displayName: Testes automatizados
+    jobs:
+      - job: API
+        displayName: API · RestAssured
+        steps:
+          - template: pipelines/templates/maven-steps.yml
+            parameters: { perfil: api, nome: api }
+
+      - job: Front
+        displayName: Front · Selenium (Chrome headless)
+        steps:
+          - template: pipelines/templates/maven-steps.yml
+            parameters: { perfil: front, nome: front }
