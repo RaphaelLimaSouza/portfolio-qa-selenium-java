@@ -6,13 +6,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" />
-  <img src="https://img.shields.io/badge/Selenium_4-43B02A?style=for-the-badge&logo=selenium&logoColor=white" />
-  <img src="https://img.shields.io/badge/JUnit_5-25A162?style=for-the-badge&logo=junit5&logoColor=white" />
-  <img src="https://img.shields.io/badge/RestAssured-3B8B3B?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Allure-FF6F00?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white" />
-  <img src="https://img.shields.io/badge/Azure_Pipelines-0078D7?style=for-the-badge&logo=azurepipelines&logoColor=white" />
+  <a href="https://dev.java"><img src="https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" /></a>
+  <a href="https://www.selenium.dev"><img src="https://img.shields.io/badge/Selenium_4-43B02A?style=for-the-badge&logo=selenium&logoColor=white" /></a>
+  <a href="https://junit.org/junit5"><img src="https://img.shields.io/badge/JUnit_5-25A162?style=for-the-badge&logo=junit5&logoColor=white" /></a>
+  <a href="https://rest-assured.io"><img src="https://img.shields.io/badge/RestAssured-3B8B3B?style=for-the-badge" /></a>
+  <a href="https://allurereport.org"><img src="https://img.shields.io/badge/Allure-FF6F00?style=for-the-badge" /></a>
+  <a href="https://maven.apache.org"><img src="https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white" /></a>
+  <a href="https://azure.microsoft.com/products/devops/pipelines"><img src="https://img.shields.io/badge/Azure_Pipelines-0078D7?style=for-the-badge&logo=azurepipelines&logoColor=white" /></a>
 </p>
 
 <p align="center">
