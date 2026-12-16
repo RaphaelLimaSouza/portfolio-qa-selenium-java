@@ -1,0 +1,31 @@
+name: Testes automatizados
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 10 * * *' # 07:00 BRT
+  workflow_dispatch:
+
+jobs:
+  testes:
+    name: ${{ matrix.perfil }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        perfil: [api, front]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - run: mvn -B test -P${{ matrix.perfil }} -Dheadless=true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-${{ matrix.perfil }}
+          path: target/allure-results
