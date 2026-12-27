@@ -1,0 +1,39 @@
+# Selenium Grid local: 1 hub + nós de Chrome e Firefox.
+#
+#   docker compose up -d
+#   mvn test -Pfront -Dremote.url=http://localhost:4444 -Dbrowser=firefox
+#
+# Painel do Grid: http://localhost:4444/ui
+# Para ver o navegador em tempo real: http://localhost:7900 (Chrome) ou :7901 (Firefox), senha "secret"
+
+x-node: &node
+  depends_on:
+    - selenium-hub
+  shm_size: 2gb
+  environment:
+    SE_EVENT_BUS_HOST: selenium-hub
+    SE_EVENT_BUS_PUBLISH_PORT: 4442
+    SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+    SE_NODE_MAX_SESSIONS: 3
+    SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+
+services:
+  selenium-hub:
+    image: selenium/hub:4.27.0-20241204
+    container_name: selenium-hub
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+
+  chrome:
+    <<: *node
+    image: selenium/node-chrome:4.27.0-20241204
+    ports:
+      - "7900:7900"
+
+  firefox:
+    <<: *node
+    image: selenium/node-firefox:4.27.0-20241204
+    ports:
+      - "7901:7900"
