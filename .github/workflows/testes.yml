@@ -84,3 +84,48 @@ jobs:
       - name: Derrubar o Grid
         if: always()
         run: docker compose down
+
+  relatorio:
+    name: Relatório Allure (GitHub Pages)
+    needs: [api, front, grid]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-*
+          merge-multiple: true
+          path: allure-results
+      - name: Recuperar o histórico do relatório anterior
+        run: |
+          mkdir -p allure-results/history
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/history"
+          for f in history.json history-trend.json duration-trend.json categories-trend.json retry-trend.json; do
+            curl -sf "$base/$f" -o "allure-results/history/$f" || true
+          done
+      - name: Informações da execução
+        run: |
+          cat > allure-results/executor.json <<JSON
+          {"name":"GitHub Actions","type":"github","buildName":"Execução #${{ github.run_number }}",
+           "buildUrl":"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+           "reportUrl":"https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"}
+          JSON
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Gerar o relatório
+        run: npx --yes allure-commandline@2.30.0 generate allure-results -o allure-report --clean
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+      - id: deploy
+        uses: actions/deploy-pages@v4
