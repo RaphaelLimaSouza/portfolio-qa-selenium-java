@@ -7,10 +7,10 @@ parameters:
 steps:
   - task: JavaToolInstaller@0
     inputs:
-      versionSpec: '17'
+      versionSpec: '21'
       jdkArchitectureOption: x64
       jdkSourceOption: PreInstalled
-    displayName: Java 17
+    displayName: Java 21
 
   - task: Cache@2
     inputs:
