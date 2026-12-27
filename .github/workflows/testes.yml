@@ -8,14 +8,18 @@ on:
     - cron: '0 10 * * *' # 07:00 BRT
   workflow_dispatch:
 
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  testes:
-    name: ${{ matrix.perfil }}
+  api:
+    name: API · RestAssured
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        perfil: [api, front]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,9 +27,60 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      - run: mvn -B test -P${{ matrix.perfil }} -Dheadless=true
+      - run: mvn -B test -Papi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: allure-${{ matrix.perfil }}
+          name: allure-api
           path: target/allure-results
+
+  front:
+    name: Front · ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B test -Pfront -Dbrowser=${{ matrix.browser }} -Dheadless=true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-front-${{ matrix.browser }}
+          path: target/allure-results
+
+  grid:
+    name: Front · Selenium Grid (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Subir o Selenium Grid
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:4444/status | jq -e '.value.ready' > /dev/null; then
+              echo "Grid pronto"; exit 0
+            fi
+            sleep 2
+          done
+          echo "Grid não ficou pronto a tempo"; docker compose logs; exit 1
+      - run: mvn -B test -Pfront -Dremote.url=http://localhost:4444 -Dbrowser=chrome
+      - name: Logs do Grid
+        if: failure()
+        run: docker compose logs
+      - name: Derrubar o Grid
+        if: always()
+        run: docker compose down
