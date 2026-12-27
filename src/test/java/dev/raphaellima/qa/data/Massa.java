@@ -5,7 +5,7 @@ import net.datafaker.Faker;
 
 /** Gera massa de dados única a cada chamada: testes independentes e repetíveis. */
 public final class Massa {
-    private static final Faker FAKER = new Faker(new Locale("pt", "BR"));
+    private static final Faker FAKER = new Faker(Locale.of("pt", "BR"));
 
     private Massa() {}
 
